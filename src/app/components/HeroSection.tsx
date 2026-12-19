@@ -1,5 +1,6 @@
 import { Sparkles, Star, BookOpen } from 'lucide-react';
-import heroBookImage from '../../assets/hero-book-open.webp';
+import heroVideo from '../../assets/hero-video.mp4';
+import heroVideoPoster from '../../assets/hero-video-poster.webp';
 import { useTranslations } from '../../i18n';
 
 export function HeroSection() {
@@ -69,15 +70,18 @@ export function HeroSection() {
           <div className='hero-paper-right absolute -bottom-4 -right-6 w-28 h-36 rounded-xl opacity-30' />
 
           <div className='hero-book-frame relative rounded-2xl overflow-hidden'>
-            <img
-              src={heroBookImage}
-              alt={t.hero.bookImageAlt}
+            <video
+              src={heroVideo}
+              poster={heroVideoPoster}
+              aria-label={t.hero.bookImageAlt}
               className='cover-image'
-              width='800'
-              height='600'
-              loading='eager'
-              fetchPriority='high'
-              decoding='async'
+              width='1280'
+              height='720'
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload='auto'
             />
             <div className='hero-book-overlay absolute inset-0' />
             <div className='hero-badge absolute bottom-4 left-4 px-4 py-2 rounded-xl'>
