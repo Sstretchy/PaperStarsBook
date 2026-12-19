@@ -7,16 +7,14 @@ import {
   Plus,
   Check,
 } from 'lucide-react';
-import economyPreview from '../../assets/free.webp';
 import standardPreview from '../../assets/books/tata/07.webp';
+import premiumPreview from '../../assets/books/forest/01.webp';
 import { useTranslations } from '../../i18n';
 import {
   TIERS,
   MIN_SHEETS,
   MAX_SHEETS,
-  PRINT_PER_SHEET,
   workPrice,
-  printPrice,
   formatAmount,
   withDeposit,
   type TierId,
@@ -90,14 +88,22 @@ function PagePreview({
   label,
   imageSrc,
   onClick,
+  wide = false,
 }: {
   label: string;
   imageSrc: string;
   onClick: () => void;
+  wide?: boolean;
 }) {
   return (
-    <button type='button' onClick={onClick} className='preview-card text-left'>
-      <div className='preview-image-wrap preview-image-wrap-tall'>
+    <button
+      type='button'
+      onClick={onClick}
+      className={`preview-card text-left ${wide ? 'preview-card-wide' : ''}`}
+    >
+      <div
+        className={`preview-image-wrap ${wide ? 'preview-image-wrap-wide' : 'preview-image-wrap-tall'}`}
+      >
         <img
           src={imageSrc}
           alt={label}
@@ -127,12 +133,10 @@ export function PricingSection() {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [tierId, setTierId] = useState<TierId>('standard');
   const [sheets, setSheets] = useState(10);
-  const [withPrint, setWithPrint] = useState(false);
 
   const tier = TIERS.find((item) => item.id === tierId) ?? TIERS[0];
   const tierText = p.tiers.find((item) => item.id === tierId) ?? p.tiers[0];
-  const work = workPrice(tierId, sheets);
-  const print = withPrint ? printPrice(sheets) : 0;
+  const total = workPrice(tierId, sheets);
 
   return (
     <section className='pricing-section py-24 px-8' id='pricing'>
@@ -160,7 +164,7 @@ export function PricingSection() {
           <p className='section-copy max-w-[620px] mx-auto'>{p.copy}</p>
         </div>
 
-        <div className='grid md:grid-cols-3 gap-5'>
+        <div className='grid md:grid-cols-2 gap-5 max-w-[820px] w-full mx-auto'>
           {TIERS.map((item) => {
             const text = p.tiers.find((x) => x.id === item.id) ?? p.tiers[0];
             const highlight = item.id === 'standard';
@@ -213,14 +217,15 @@ export function PricingSection() {
             </div>
             <div className='flex gap-3'>
               <PagePreview
-                label={p.compare.economyLabel}
-                imageSrc={economyPreview}
-                onClick={() => setPreviewImage(economyPreview)}
-              />
-              <PagePreview
                 label={p.compare.standardLabel}
                 imageSrc={standardPreview}
                 onClick={() => setPreviewImage(standardPreview)}
+              />
+              <PagePreview
+                label={p.compare.premiumLabel}
+                imageSrc={premiumPreview}
+                onClick={() => setPreviewImage(premiumPreview)}
+                wide
               />
             </div>
           </div>
@@ -305,36 +310,9 @@ export function PricingSection() {
                 <p className='pricing-field-hint'>{c.sheetsHint}</p>
               </div>
 
-              <div className='flex flex-col gap-1'>
-                <label
-                  htmlFor='calc-print'
-                  className='pricing-checkbox-label flex items-start gap-3 cursor-pointer'
-                >
-                  <div
-                    className={`pricing-checkbox-box ${withPrint ? 'pricing-checkbox-box-checked' : ''}`}
-                  >
-                    {withPrint && (
-                      <svg width='11' height='9' viewBox='0 0 11 9' fill='none'>
-                        <path
-                          d='M1 4l3 3 6-6'
-                          stroke='white'
-                          strokeWidth='1.8'
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                        />
-                      </svg>
-                    )}
-                  </div>
-                  <input
-                    id='calc-print'
-                    type='checkbox'
-                    checked={withPrint}
-                    onChange={(e) => setWithPrint(e.target.checked)}
-                    className='pricing-checkbox-input'
-                  />
-                  <span className='pricing-field-label'>{c.printLabel}</span>
-                </label>
-                <p className='pricing-field-hint pl-8'>{c.printHint}</p>
+              <div className='pricing-print-note flex items-start gap-2.5'>
+                <Check size={16} className='icon-primary flex-shrink-0 mt-1' />
+                <span className='pricing-field-hint'>{c.printNote}</span>
               </div>
             </div>
 
@@ -347,13 +325,7 @@ export function PricingSection() {
                   label={`${c.sheetsRow} (${sheets} × ${formatAmount(tier.perSheet)})`}
                   value={money(sheets * tier.perSheet)}
                 />
-                {withPrint && (
-                  <ResultRow
-                    label={`${c.printRow} (${sheets} × ${formatAmount(PRINT_PER_SHEET)})`}
-                    value={money(print)}
-                  />
-                )}
-                <ResultRow label={c.totalRow} value={money(work + print)} bold />
+                <ResultRow label={c.totalRow} value={money(total)} bold />
               </div>
 
               <div className='mt-auto pt-6'>

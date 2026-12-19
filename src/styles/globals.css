@@ -384,6 +384,17 @@
   overflow: hidden;
 }
 
+/* Разворот: вдвое шире обычной страницы при той же высоте */
+.preview-card-wide {
+  flex: 2;
+}
+
+.preview-image-wrap-wide {
+  height: auto;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+
 .preview-hover-overlay {
   position: absolute;
   inset: 0;
